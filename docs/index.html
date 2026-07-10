@@ -3,157 +3,191 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adidas QC · Component Scanner 2049</title>
+<title>Adidas QC · Interactive Component RCA</title>
 <style>
   :root{
-    --bg:#05070d; --panel:rgba(15,20,35,.72); --line:rgba(120,160,255,.22);
-    --cyan:#00e5ff; --cyan-glow:rgba(0,229,255,.55); --magenta:#ff2e88;
-    --warn:#ffb800; --crit:#ff3355; --ok:#00ff9d; --text:#e8f0ff; --dim:#7a8db0;
+    --black:#000; --white:#fff; --grey:#f4f4f4; --dark:#1a1a1a; --paper:#fff;
+    --accent:#e10600; --warn:#ffb800; --ok:#00b74f; --info:#0066cc; --line:#dcdcdc;
+    --text:#1a1a1a; --dim:#6b6b6b;
+    --glow:rgba(0,0,0,.55);
   }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Rajdhani','Helvetica Neue',Arial,sans-serif}
-  body{background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
-  /* animated grid bg */
-  body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.04) 1px,transparent 1px);background-size:42px 42px;animation:gridmove 18s linear infinite;z-index:0;pointer-events:none}
-  @keyframes gridmove{to{background-position:42px 42px}}
-  body::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(0,229,255,.08),transparent 60%);z-index:0;pointer-events:none}
-  .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:22px}
-  /* header */
-  .top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);margin-bottom:18px}
-  .brand{display:flex;align-items:center;gap:14px}
-  .logo-svg{height:30px;filter:drop-shadow(0 0 6px var(--cyan-glow))}
-  .brand .t{font-size:14px;font-weight:700;letter-spacing:4px;text-transform:uppercase}
-  .brand .s{font-size:10px;color:var(--dim);letter-spacing:2px}
-  .meta{text-align:right;font-size:10px;color:var(--dim);letter-spacing:1.5px}
-  .meta strong{color:var(--cyan);font-size:13px;text-shadow:0 0 8px var(--cyan-glow)}
-  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--crit);margin-right:5px;animation:blink 1.2s infinite;box-shadow:0 0 8px var(--crit)}
-  @keyframes blink{50%{opacity:.3}}
-  /* hero */
-  .hero{padding:8px 4px 18px}
-  .hero h1{font-size:34px;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
-  .hero p{color:var(--dim);font-size:13px;max-width:760px;margin-top:6px;letter-spacing:.5px}
-  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:11px;letter-spacing:1px}
-  .legend span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;background:var(--panel);border:1px solid var(--line)}
-  .ld{width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor}
-  /* MAIN STAGE */
-  .stage-wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
-  @media(max-width:900px){.stage-wrap{grid-template-columns:1fr}}
-  .stage{position:relative;background:linear-gradient(160deg,#0a0f1f,#050810);border:1px solid var(--line);aspect-ratio:960/695;overflow:hidden;box-shadow:0 0 40px rgba(0,229,255,.12),inset 0 0 60px rgba(0,0,0,.6)}
-  /* corner brackets */
-  .bracket{position:absolute;width:22px;height:22px;border:2px solid var(--cyan);opacity:.6;z-index:8}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Helvetica Neue',Arial,sans-serif}
+  body{background:var(--grey);color:var(--text);line-height:1.5}
+  .container{max-width:1240px;margin:0 auto;background:var(--paper);box-shadow:0 2px 30px rgba(0,0,0,.1)}
+  /* HEADER classic Adidas */
+  .header{background:var(--black);color:#fff;padding:26px 50px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .brand{display:flex;align-items:center;gap:16px}
+  .logo-svg{height:32px}
+  .brand h1{font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+  .brand .sub{font-size:11px;color:#9a9a9a;letter-spacing:1px}
+  .doc-meta{text-align:right;font-size:11px;color:#bdbdbd}
+  .doc-meta strong{color:#fff;font-size:13px;letter-spacing:1.5px}
+  .stripes{height:6px;background:linear-gradient(90deg,#000 0 33%,#666 33% 66%,#bbb 66% 100%)}
+  /* HERO */
+  .hero{padding:32px 50px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+  .hero h2{font-size:28px;font-weight:800;line-height:1.2;margin-bottom:8px}
+  .hero p{color:#555;font-size:14px;max-width:800px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:11px}
+  .legend span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;background:#fafafa;border:1px solid var(--line)}
+  .ld{width:10px;height:10px;border-radius:50%}
+  .ld.crit{background:var(--accent)} .ld.maj{background:var(--warn)} .ld.min{background:var(--info)} .ld.ok{background:var(--ok)}
+  /* STAGE — futuristic on white */
+  .stage-wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;padding:30px 50px}
+  @media(max-width:900px){.stage-wrap{grid-template-columns:1fr;padding:20px}}
+  .stage{position:relative;background:radial-gradient(ellipse at center,#fff 40%,#ececec);border:1px solid var(--line);aspect-ratio:960/695;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+  /* subtle scan grid */
+  .stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.025) 1px,transparent 1px);background-size:38px 38px;z-index:1;pointer-events:none}
+  .scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.35),transparent);top:0;z-index:6;opacity:.5;animation:scan 5s linear infinite;pointer-events:none}
+  @keyframes scan{0%{top:0}100%{top:100%}}
+  .bracket{position:absolute;width:20px;height:20px;border:2px solid var(--black);opacity:.55;z-index:8}
   .bracket.tl{top:8px;left:8px;border-right:0;border-bottom:0}
   .bracket.tr{top:8px;right:8px;border-left:0;border-bottom:0}
   .bracket.bl{bottom:8px;left:8px;border-right:0;border-top:0}
   .bracket.br{bottom:8px;right:8px;border-left:0;border-top:0}
-  .scan-label{position:absolute;top:12px;left:38px;font-size:10px;color:var(--cyan);letter-spacing:2px;z-index:8;text-shadow:0 0 6px var(--cyan-glow)}
-  .scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 12px var(--cyan);top:0;z-index:7;opacity:.5;animation:scan 4s linear infinite;pointer-events:none}
-  @keyframes scan{0%{top:0}100%{top:100%}}
-  /* shoe image — zoomable */
-  .shoe-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .6s;transform-origin:center;will-change:transform;filter:saturate(.85) contrast(1.05)}
-  .stage.zoomed .shoe-img{transition:transform 1s cubic-bezier(.16,1,.3,1)}
-  /* hotspot regions */
-  .region{position:absolute;cursor:pointer;z-index:5;border-radius:10px;transition:all .35s}
-  .region .glow{position:absolute;inset:0;border-radius:10px;border:1.5px solid transparent;transition:all .35s}
-  .region .fill{position:absolute;inset:0;border-radius:10px;background:radial-gradient(ellipse at center,currentColor,transparent 70%);opacity:0;transition:opacity .35s;mix-blend-mode:screen}
-  .region:hover .fill,.region.hover .fill{opacity:.28}
-  .region:hover .glow,.region.hover .glow{border-color:currentColor;box-shadow:0 0 18px currentColor,inset 0 0 18px currentColor}
-  .region .label{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1.5px;color:currentColor;text-shadow:0 0 8px currentColor;white-space:nowrap;opacity:0;transition:opacity .3s;font-weight:700;text-transform:uppercase}
+  .scan-label{position:absolute;top:12px;left:36px;font-size:10px;color:var(--black);letter-spacing:2px;z-index:8;font-weight:700}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:5px;animation:blink 1.2s infinite;vertical-align:middle}
+  @keyframes blink{50%{opacity:.3}}
+  .shoe-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;transition:transform 1s cubic-bezier(.16,1,.3,1),filter .6s;transform-origin:center;will-change:transform;z-index:2}
+  /* regions */
+  .region{position:absolute;cursor:pointer;z-index:5;border-radius:8px;transition:all .35s}
+  .region .fill{position:absolute;inset:0;border-radius:8px;background:radial-gradient(ellipse at center,currentColor,transparent 72%);opacity:0;transition:opacity .35s;mix-blend-mode:multiply}
+  .region .glow{position:absolute;inset:0;border-radius:8px;border:1.5px solid transparent;transition:all .35s}
+  .region:hover .fill,.region.hover .fill{opacity:.22}
+  .region:hover .glow,.region.hover .glow{border-color:currentColor;box-shadow:0 0 16px currentColor,inset 0 0 14px rgba(0,0,0,.12)}
+  .region .label{position:absolute;top:-21px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1.5px;color:var(--paper);background:var(--black);padding:3px 8px;white-space:nowrap;opacity:0;transition:opacity .3s;font-weight:700;text-transform:uppercase}
   .region:hover .label,.region.hover .label{opacity:1}
-  .region.crit{color:var(--crit)} .region.maj{color:var(--warn)} .region.min{color:var(--cyan)} .region.ok{color:var(--ok)}
-  .region .ping{position:absolute;inset:0;border-radius:10px;border:1.5px solid currentColor;opacity:0;animation:ping 2.6s infinite}
-  @keyframes ping{0%{opacity:.6;transform:scale(.92)}70%,100%{opacity:0;transform:scale(1.12)}}
+  .region.crit{color:var(--accent)} .region.maj{color:#c98a00} .region.min{color:var(--info)} .region.ok{color:var(--ok)}
+  .region .ping{position:absolute;inset:0;border-radius:8px;border:1.5px solid currentColor;opacity:0;animation:ping 2.8s infinite}
+  @keyframes ping{0%{opacity:.5;transform:scale(.93)}70%,100%{opacity:0;transform:scale(1.1)}}
   .stage.zoomed .region{opacity:0;pointer-events:none}
   .stage.zoomed .scan-line{display:none}
-  /* detail overlay (in-stage when zoomed) */
+  /* detail overlay */
   .detail-overlay{position:absolute;inset:0;z-index:9;opacity:0;pointer-events:none;transition:opacity .5s;display:flex;flex-direction:column;justify-content:flex-end}
   .stage.zoomed .detail-overlay{opacity:1;pointer-events:auto}
-  .detail-card{background:linear-gradient(180deg,transparent,rgba(5,7,13,.92) 35%);padding:20px 22px}
-  .detail-card .dtag{font-size:10px;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 6px var(--cyan-glow);font-weight:700}
-  .detail-card h2{font-size:24px;font-weight:700;letter-spacing:1px;margin:4px 0 8px;text-transform:uppercase}
-  .detail-card .sev-bar{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:3px 10px;margin-bottom:12px}
-  .sev-bar.crit{background:rgba(255,51,85,.18);color:var(--crit);border:1px solid var(--crit);text-shadow:0 0 6px var(--crit)}
-  .sev-bar.maj{background:rgba(255,184,0,.15);color:var(--warn);border:1px solid var(--warn)}
-  .sev-bar.min{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid var(--cyan)}
-  .sev-bar.ok{background:rgba(0,255,157,.12);color:var(--ok);border:1px solid var(--ok)}
-  .drow{font-size:13px;margin:7px 0;line-height:1.5}
-  .drow .k{display:inline-block;width:96px;color:var(--dim);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
-  .drow .v{color:var(--text)}
+  .detail-card{background:linear-gradient(180deg,transparent,rgba(255,255,255,.92) 32%);padding:20px 22px}
+  .detail-card .dtag{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:700;text-transform:uppercase}
+  .detail-card h2{font-size:22px;font-weight:800;letter-spacing:.5px;margin:4px 0 8px;text-transform:uppercase}
+  .sev-bar{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.5px;padding:3px 9px;margin-bottom:12px}
+  .sev-bar.crit{background:#fde7e7;color:var(--accent);border:1px solid var(--accent)}
+  .sev-bar.maj{background:#fff3d6;color:#c98a00;border:1px solid var(--warn)}
+  .sev-bar.min{background:#e6f0ff;color:var(--info);border:1px solid var(--info)}
+  .sev-bar.ok{background:#e6f6ec;color:var(--ok);border:1px solid var(--ok)}
+  .drow{font-size:13px;margin:6px 0;line-height:1.5}
+  .drow .k{display:inline-block;width:96px;color:var(--dim);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;vertical-align:top}
+  .drow .v{display:inline-block;max-width:calc(100% - 100px)}
   .pill{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;margin-left:6px;letter-spacing:1px}
-  .pill.progress{background:rgba(255,184,0,.15);color:var(--warn);border:1px solid var(--warn)}
-  .pill.done{background:rgba(0,255,157,.12);color:var(--ok);border:1px solid var(--ok)}
-  .pill.open{background:rgba(255,51,85,.15);color:var(--crit);border:1px solid var(--crit)}
-  .back-btn{position:absolute;top:12px;right:38px;z-index:10;background:var(--panel);border:1px solid var(--cyan);color:var(--cyan);font-size:11px;letter-spacing:2px;padding:7px 14px;cursor:pointer;font-weight:700;opacity:0;pointer-events:none;transition:opacity .4s;text-shadow:0 0 6px var(--cyan-glow);text-transform:uppercase}
+  .pill.progress{background:#fff3d6;color:#c98a00} .pill.done{background:#e6f6ec;color:var(--ok)} .pill.open{background:#fde7e7;color:var(--accent)}
+  .back-btn{position:absolute;top:12px;right:36px;z-index:10;background:var(--black);color:#fff;border:0;font-size:11px;letter-spacing:2px;padding:7px 14px;cursor:pointer;font-weight:700;opacity:0;pointer-events:none;transition:opacity .4s;text-transform:uppercase}
   .stage.zoomed .back-btn{opacity:1;pointer-events:auto}
-  .back-btn:hover{background:rgba(0,229,255,.15)}
-  /* SIDE PANEL — component list */
-  .side{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);padding:16px}
-  .side h3{font-size:11px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:12px;text-shadow:0 0 6px var(--cyan-glow)}
+  .back-btn:hover{background:var(--accent)}
+  /* SIDE panel */
+  .side{display:flex;flex-direction:column;gap:16px}
+  .panel-h{background:var(--black);color:#fff;padding:12px 16px;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:700}
   .clist{display:flex;flex-direction:column;gap:8px}
-  .citem{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-left:3px solid;cursor:pointer;transition:all .2s}
-  .citem:hover{background:rgba(0,229,255,.08);transform:translateX(4px);border-color:var(--cyan)}
-  .citem.crit{border-left-color:var(--crit)} .citem.maj{border-left-color:var(--warn)} .citem.min{border-left-color:var(--cyan)} .citem.ok{border-left-color:var(--ok)}
-  .citem .ico{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1px solid currentColor;flex-shrink:0}
-  .citem.crit .ico{color:var(--crit)} .citem.maj .ico{color:var(--warn)} .citem.min .ico{color:var(--cyan)} .citem.ok .ico{color:var(--ok)}
-  .citem .ct{font-size:13px;font-weight:700;letter-spacing:.5px}
-  .citem .cs{font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
-  .citem .cv{color:currentColor;font-size:9px;font-weight:700;letter-spacing:1px;margin-left:auto}
-  /* status bar */
-  .statbar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-  .stat{background:var(--panel);border:1px solid var(--line);padding:12px;text-align:center}
-  .stat .n{font-size:22px;font-weight:700;text-shadow:0 0 10px currentColor}
-  .stat .l{font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
-  .stat.crit .n{color:var(--crit)} .stat.maj .n{color:var(--warn)} .stat.ok .n{color:var(--ok)} .stat.tot .n{color:var(--cyan)}
-  footer{margin-top:22px;text-align:center;color:var(--dim);font-size:10px;letter-spacing:2px;padding:14px}
+  .citem{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fafafa;border:1px solid var(--line);border-left:4px solid;cursor:pointer;transition:all .2s}
+  .citem:hover{background:#f0f0f0;transform:translateX(4px)}
+  .citem.crit{border-left-color:var(--accent)} .citem.maj{border-left-color:var(--warn)} .citem.min{border-left-color:var(--info)} .citem.ok{border-left-color:var(--ok)}
+  .citem .ico{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:1.5px solid;flex-shrink:0}
+  .citem.crit .ico{color:var(--accent)} .citem.maj .ico{color:#c98a00} .citem.min .ico{color:var(--info)} .citem.ok .ico{color:var(--ok)}
+  .citem .ct{font-size:13px;font-weight:700}
+  .citem .cs{font-size:10px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+  .citem .cv{margin-left:auto;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .citem.crit .cv{color:var(--accent)} .citem.maj .cv{color:#c98a00} .citem.min .cv{color:var(--info)} .citem.ok .cv{color:var(--ok)}
+  .statbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat{background:#fafafa;border:1px solid var(--line);padding:12px 6px;text-align:center;border-top:3px solid var(--black)}
+  .stat .n{font-size:22px;font-weight:800}
+  .stat .l{font-size:9px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+  /* bottom 5-why + capa strip (classic doc) */
+  section.doc{padding:30px 50px;border-top:1px solid var(--line)}
+  section.doc h3{font-size:13px;text-transform:uppercase;letter-spacing:2.5px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  section.doc h3 .num{background:var(--black);color:#fff;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .sec-sub{color:#777;font-size:13px;margin-bottom:14px}
+  table.capa{width:100%;border-collapse:collapse;font-size:13px}
+  table.capa th{background:var(--black);color:#fff;padding:9px;text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+  table.capa td{padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.capa tr:nth-child(even) td{background:#fafafa}
+  footer{background:var(--black);color:#9a9a9a;padding:20px 50px;font-size:11px;letter-spacing:.5px}
+  footer .sign{display:flex;gap:40px;flex-wrap:wrap;margin-top:12px}
+  footer .sign div{border-top:1px solid #444;padding-top:8px;min-width:180px}
+  footer .sign strong{color:#fff;font-size:12px;display:block}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
+<div class="container">
+  <div class="header">
     <div class="brand">
-      <svg class="logo-svg" viewBox="0 0 200 60" fill="#00e5ff"><polygon points="60,55 95,55 120,15 85,15"/><polygon points="105,55 140,55 165,15 130,15"/><polygon points="150,55 185,55 200,30 165,30"/></svg>
-      <div><div class="t">QC Component Scanner</div><div class="s">Adidas Ultraboost 22 · Batch UB-2207-A · v2049</div></div>
+      <svg class="logo-svg" viewBox="0 0 200 60" fill="#fff"><polygon points="60,55 95,55 120,15 85,15"/><polygon points="105,55 140,55 165,15 130,15"/><polygon points="150,55 185,55 200,30 165,30"/></svg>
+      <div><h1>Quality Checking Department</h1><div class="sub">Interactive Component RCA · Ultraboost 22</div></div>
     </div>
-    <div class="meta"><span class="live-dot"></span><strong>LIVE SCAN</strong><br>RCA-2026-0417 · 10 Jul 2026</div>
+    <div class="doc-meta"><span class="live-dot"></span><strong>LIVE SCAN</strong><br>RCA-2026-0417 · 10 Jul 2026</div>
   </div>
+  <div class="stripes"></div>
 
   <div class="hero">
-    <h1>Component-Level Diagnostic</h1>
-    <p>Hover untuk highlight komponen bercahaya. Klik komponen untuk zoom &amp; inspeksi. Setiap part menampilkan issue terdeteksi, root cause, dan solving action.</p>
+    <span class="badge">Interactive Component Analysis</span>
+    <h2>Ultraboost 22 — Komponen Bercahaya yang Dapat Diklik</h2>
+    <p>Hover untuk highlight komponen (outer glow). Klik komponen untuk zoom &amp; inspeksi — foto otomatis crop ke region komponen, menampilkan issue, root cause, dan solving action.</p>
     <div class="legend">
-      <span style="color:var(--crit)"><i class="ld" style="background:var(--crit)"></i>Critical</span>
-      <span style="color:var(--warn)"><i class="ld" style="background:var(--warn)"></i>Major</span>
-      <span style="color:var(--cyan)"><i class="ld" style="background:var(--cyan)"></i>Minor</span>
-      <span style="color:var(--ok)"><i class="ld" style="background:var(--ok)"></i>Verified OK</span>
+      <span><i class="ld crit"></i>Critical</span>
+      <span><i class="ld maj"></i>Major</span>
+      <span><i class="ld min"></i>Minor</span>
+      <span><i class="ld ok"></i>Verified OK</span>
+      <span><b>9 komponen</b> · <b style="color:var(--accent)">1 critical</b> · <b style="color:#c98a00">3 major</b></span>
     </div>
   </div>
 
   <div class="stage-wrap">
     <div class="stage" id="stage">
       <span class="bracket tl"></span><span class="bracket tr"></span><span class="bracket bl"></span><span class="bracket br"></span>
-      <div class="scan-label">◉ UNIT #2214 · SIDE PROFILE</div>
+      <div class="scan-label"><span class="live-dot"></span>UNIT #2214 · SIDE PROFILE</div>
       <div class="scan-line"></div>
       <button class="back-btn" onclick="zoomOut()">◀ BACK</button>
       <img class="shoe-img" id="shoe" src="images/shoe1.jpg" alt="Ultraboost side">
       <div class="detail-overlay" id="detail"></div>
-      <!-- regions injected -->
     </div>
     <div class="side">
-      <h3>◆ Component Index</h3>
+      <div class="panel-h">◆ Component Index</div>
       <div class="clist" id="clist"></div>
       <div class="statbar">
-        <div class="stat tot"><div class="n" id="sTot">0</div><div class="l">Total</div></div>
-        <div class="stat crit"><div class="n" id="sCrit">0</div><div class="l">Critical</div></div>
-        <div class="stat maj"><div class="n" id="sMaj">0</div><div class="l">Major</div></div>
-        <div class="stat ok"><div class="n" id="sOk">0</div><div class="l">OK</div></div>
+        <div class="stat"><div class="n" id="sTot">0</div><div class="l">Total</div></div>
+        <div class="stat" style="border-top-color:var(--accent)"><div class="n" id="sCrit" style="color:var(--accent)">0</div><div class="l">Critical</div></div>
+        <div class="stat" style="border-top-color:var(--warn)"><div class="n" id="sMaj" style="color:#c98a00">0</div><div class="l">Major</div></div>
+        <div class="stat" style="border-top-color:var(--ok)"><div class="n" id="sOk" style="color:var(--ok)">0</div><div class="l">OK</div></div>
       </div>
     </div>
   </div>
 
-  <footer>ADIDAS QC DEPARTMENT · COMPONENT SCANNER 2049 · INTERNAL DOCUMENT — Klik komponen bercahaya untuk inspeksi</footer>
+  <section class="doc">
+    <h3><span class="num">3</span>Corrective &amp; Preventive Action (CAPA) — per komponen</h3>
+    <p class="sec-sub">Ringkasan solving action. Klik komponen di atas untuk detail visual.</p>
+    <table class="capa">
+      <tr><th style="width:34px">#</th><th>Komponen</th><th>Issue</th><th>Solving Action</th><th>Status</th></tr>
+      <tr><td>1</td><td><b>Outsole</b></td><td>Delamination forefoot, peel 1.8 N/mm</td><td>Ganti nozzle, re-cal sensor ±10%, auto-shutdown flow, 100% flex-test</td><td><span class="pill progress">PROGRESS</span></td></tr>
+      <tr><td>2</td><td>Midsole Boost</td><td>Compression set +8%</td><td>HVAC recalib RH≤65%, audit curing, SPC density</td><td><span class="pill open">OPEN</span></td></tr>
+      <tr><td>3</td><td>Upper Primeknit</td><td>Weave tension +6%</td><td>Re-cal tensioner, recal bulanan, vision check</td><td><span class="pill progress">PROGRESS</span></td></tr>
+      <tr><td>4</td><td>Lace Eyelets</td><td>Fraying 3 eyelet</td><td>Reject lot G-44, IQC coating per lot</td><td><span class="pill done">DONE</span></td></tr>
+      <tr><td>5</td><td>Tongue</td><td>Migrasi 4mm lateral</td><td>Update spec 3-point anchor, re-tool jig</td><td><span class="pill open">OPEN</span></td></tr>
+      <tr><td>6</td><td>Heel Counter</td><td>Micro-gap 0.4mm</td><td>Auto-timer open-time, switch agent B-8</td><td><span class="pill progress">PROGRESS</span></td></tr>
+      <tr><td>7</td><td>Collar Cuff</td><td>No issue</td><td>Pertahankan supplier F-12</td><td><span class="pill done">DONE</span></td></tr>
+      <tr><td>8</td><td>Toe Box</td><td>Distortion 1.2mm</td><td>Replace last L-07, lifecycle counter</td><td><span class="pill open">OPEN</span></td></tr>
+      <tr><td>9</td><td>Achilles Tab</td><td>Tear risk stitch</td><td>Reject lot, CoA per delivery, pull-test 100%</td><td><span class="pill progress">PROGRESS</span></td></tr>
+    </table>
+  </section>
+
+  <footer>
+    <div>ADIDAS QC DEPARTMENT · INTERACTIVE COMPONENT RCA · RCA-2026-0417</div>
+    <div style="margin-top:6px">Klik komponen bercahaya untuk inspeksi. ESC untuk kembali. Document internal — QC, Production &amp; Engineering.</div>
+    <div class="sign">
+      <div><strong>Prepared by</strong>QC Inspector Nguyen T.<br>Shift Lead, Line 4</div>
+      <div><strong>Reviewed by</strong>QC Manager L. Fischer</div>
+      <div><strong>Approved by</strong>Plant Director M. Vogel</div>
+    </div>
+    <div style="margin-top:16px;color:#555">© 2026 Adidas Production QC</div>
+  </footer>
 </div>
 
 <script>
-// region bbox: x,y,w,h in % of stage (mapped to shoe within object-fit:contain)
-// shoe1.jpg = Yeezy 350 side view; shoe occupies ~center. Coordinates tuned.
 const COMP=[
  {id:1,name:"Outsole",part:"Continental Rubber Sole",x:12,y:87,w:76,h:9,sev:"crit",
   issue:"Delamination dari midsole, forefoot. Peel 1.8 N/mm (SLA 4.0). 126/3000 unit.",
@@ -193,7 +227,6 @@ const COMP=[
   solve:"Reject lot, mandate CoA per delivery, pull-test 100% tab.",status:"progress"}
 ];
 const SEV={crit:"CRITICAL",maj:"MAJOR",min:"MINOR",ok:"VERIFIED OK"};
-
 function buildRegions(){
   const st=document.getElementById('stage');
   COMP.forEach(c=>{
@@ -202,43 +235,31 @@ function buildRegions(){
     r.style.left=c.x+'%';r.style.top=c.y+'%';r.style.width=c.w+'%';r.style.height=c.h+'%';
     r.innerHTML=`<div class="ping"></div><div class="fill"></div><div class="glow"></div><div class="label">${c.name}</div>`;
     r.onclick=()=>zoomIn(c.id);
-    r.onmouseenter=()=>highlight(c.id,true);
-    r.onmouseleave=()=>highlight(c.id,false);
+    r.onmouseenter=()=>document.querySelectorAll('.citem')[c.id-1]&&document.querySelectorAll('.citem')[c.id-1].classList.add('hover');
+    r.onmouseleave=()=>document.querySelectorAll('.citem')[c.id-1]&&document.querySelectorAll('.citem')[c.id-1].classList.remove('hover');
     st.appendChild(r);
   });
 }
-function highlight(id,on){
-  const items=document.querySelectorAll('.citem');
-  items[id-1]&&items[id-1].classList.toggle('hover',on);
-}
 function buildList(){
-  const l=document.getElementById('clist');
-  l.innerHTML=COMP.map(c=>`
+  document.getElementById('clist').innerHTML=COMP.map(c=>`
     <div class="citem ${c.sev}" onclick="zoomIn(${c.id})">
       <div class="ico">${c.id}</div>
       <div><div class="ct">${c.name}</div><div class="cs">${c.part}</div></div>
       <div class="cv">${SEV[c.sev]}</div>
     </div>`).join('');
-  // stats
   document.getElementById('sTot').textContent=COMP.length;
   document.getElementById('sCrit').textContent=COMP.filter(c=>c.sev==='crit').length;
-  document.getElementById('sMaj').textContent=COMP.filter(c=>c.sev==='crit'||c.sev==='maj').length;
+  document.getElementById('sMaj').textContent=COMP.filter(c=>c.sev==='maj').length;
   document.getElementById('sOk').textContent=COMP.filter(c=>c.sev==='ok').length;
 }
 function zoomIn(id){
   const c=COMP.find(x=>x.id===id);
   const st=document.getElementById('stage');
-  // center of region in %
   const cx=c.x+c.w/2, cy=c.y+c.h/2;
-  // zoom factor: fit region to stage (contain). shoe is object-fit contain in 960x695 stage.
-  // scale = inverse of region fraction
   const scale=Math.min(100/c.w,100/c.h)*0.92;
-  // translate so region center maps to stage center (50,50)
   const tx=(50-cx)*scale, ty=(50-cy)*scale;
-  const img=document.getElementById('shoe');
-  img.style.transform=`translate(${tx}%, ${ty}%) scale(${scale})`;
+  document.getElementById('shoe').style.transform=`translate(${tx}%, ${ty}%) scale(${scale})`;
   st.classList.add('zoomed');
-  // detail overlay
   document.getElementById('detail').innerHTML=`
     <div class="detail-card">
       <div class="dtag">◆ COMPONENT #${c.id} · ${c.part}</div>
@@ -246,15 +267,14 @@ function zoomIn(id){
       <div class="sev-bar ${c.sev}">${SEV[c.sev]}</div>
       <div class="drow"><span class="k">Issue</span><span class="v">${c.issue}</span></div>
       <div class="drow"><span class="k">Root Cause</span><span class="v">${c.cause}</span></div>
-      <div class="drow"><span class="k">Solving</span><span class="v">${c.solve}<span class="pill ${c.status}">${c.status.toUpperCase()}</span></span></div>
+      <div class="drow"><span class="k">Solving</span><span class="v">${c.solve} <span class="pill ${c.status}">${c.status.toUpperCase()}</span></span></div>
     </div>`;
+  st.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function zoomOut(){
-  const st=document.getElementById('stage');
   document.getElementById('shoe').style.transform='';
-  st.classList.remove('zoomed');
+  document.getElementById('stage').classList.remove('zoomed');
 }
-// ESC to back
 document.addEventListener('keydown',e=>{if(e.key==='Escape')zoomOut()});
 buildRegions();buildList();
 </script>
