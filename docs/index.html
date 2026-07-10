@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QC Root Cause Analysis — Sole Delamination | Adidas Production</title>
+<style>
+  :root{
+    --adidas-black:#000; --adidas-white:#fff; --adidas-grey:#f5f5f5;
+    --adidas-dark:#1a1a1a; --accent:#e10600; --warn:#ffb800; --ok:#00b74f;
+    --line:#d4d4d4; --text:#1a1a1a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Helvetica Neue',Arial,sans-serif}
+  body{background:var(--adidas-grey);color:var(--text);line-height:1.6}
+  .container{max-width:1100px;margin:0 auto;background:#fff;box-shadow:0 2px 30px rgba(0,0,0,.08)}
+  /* HEADER */
+  .header{background:var(--adidas-black);color:#fff;padding:28px 50px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:18px}
+  .logo-svg{height:34px}
+  .brand h1{font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+  .brand .sub{font-size:11px;color:#9a9a9a;letter-spacing:1px}
+  .doc-meta{text-align:right;font-size:11px;color:#bdbdbd;letter-spacing:.5px}
+  .doc-meta strong{color:#fff;display:block;font-size:13px;letter-spacing:1.5px}
+  /* STRIPES divider */
+  .stripes{height:6px;background:linear-gradient(90deg,#000 0 33%,#666 33% 66%,#bbb 66% 100%)}
+  /* HERO */
+  .hero{padding:40px 50px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+  .hero h2{font-size:30px;font-weight:800;line-height:1.2;margin-bottom:10px}
+  .hero .lede{color:#555;font-size:15px;max-width:780px}
+  .hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}
+  .stat{background:var(--adidas-grey);padding:16px;border-left:3px solid var(--adidas-black)}
+  .stat .k{font-size:10px;color:#777;text-transform:uppercase;letter-spacing:1.5px}
+  .stat .v{font-size:22px;font-weight:800;margin-top:4px}
+  .stat .v.red{color:var(--accent)} .stat .v.amber{color:var(--warn)}
+  /* SECTIONS */
+  section{padding:36px 50px;border-bottom:1px solid var(--line)}
+  section h3{font-size:13px;text-transform:uppercase;letter-spacing:2.5px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  section h3 .num{background:var(--adidas-black);color:#fff;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;border-radius:0}
+  section h4{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--adidas-dark)}
+  .sec-sub{color:#777;font-size:13px;margin-bottom:18px}
+  /* INCIDENT */
+  .incident-box{background:#fafafa;border:1px solid var(--line);padding:20px;font-size:14px}
+  .incident-box table{width:100%;border-collapse:collapse}
+  .incident-box td{padding:8px 12px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top}
+  .incident-box td:first-child{font-weight:700;width:160px;color:#555;background:#f0f0f0}
+  /* PHOTOS */
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+  .photo{position:relative;overflow:hidden;border:1px solid var(--line)}
+  .photo img{width:100%;height:220px;object-fit:cover;display:block}
+  .photo .cap{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.82);color:#fff;font-size:11px;padding:8px 12px;letter-spacing:.5px}
+  .photo .tag{position:absolute;top:10px;left:10px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;letter-spacing:1px}
+  /* 5 WHY */
+  .why-chain{margin-top:10px}
+  .why{display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+  .why .lvl{flex:0 0 60px;font-weight:800;font-size:12px;color:#fff;background:var(--adidas-dark);padding:6px 8px;text-align:center;letter-spacing:1px}
+  .why.final .lvl{background:var(--accent)}
+  .why .body{flex:1}
+  .why .q{font-size:14px;font-weight:600}
+  .why .a{font-size:13px;color:#555;margin-top:3px}
+  /* FISHBONE */
+  .fishbone{margin:20px 0;background:#fff;border:1px solid var(--line);padding:24px}
+  .fb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .fb-cat{background:var(--adidas-grey);border-top:3px solid var(--adidas-black);padding:14px}
+  .fb-cat h5{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+  .fb-cat ul{list-style:none;font-size:12px;color:#444}
+  .fb-cat ul li{padding:3px 0 3px 14px;position:relative}
+  .fb-cat ul li::before{content:"›";position:absolute;left:0;color:var(--accent);font-weight:700}
+  .fb-spine{background:var(--adidas-black);color:#fff;padding:14px;text-align:center;font-weight:800;letter-spacing:2px;font-size:13px;margin:14px 0}
+  /* ROOT CAUSE */
+  .root{background:linear-gradient(135deg,#1a1a1a,#000);color:#fff;padding:26px;margin-top:14px}
+  .root .label{font-size:11px;letter-spacing:3px;color:var(--accent);font-weight:700}
+  .root h4{color:#fff;font-size:20px;margin:8px 0 10px}
+  .root p{color:#ccc;font-size:14px}
+  /* CAPA table */
+  table.capa{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  table.capa th{background:var(--adidas-black);color:#fff;padding:10px;text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+  table.capa td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.capa tr:nth-child(even) td{background:#fafafa}
+  .pill{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;letter-spacing:.5px}
+  .pill.done{background:#e6f6ec;color:var(--ok)} .pill.progress{background:#fff3d6;color:var(--warn)} .pill.open{background:#fde7e7;color:var(--accent)}
+  /* TIMELINE */
+  .tl{position:relative;padding-left:28px;margin-top:14px}
+  .tl::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--adidas-black)}
+  .tl .ev{position:relative;padding:0 0 18px 18px;font-size:13px}
+  .tl .ev::before{content:"";position:absolute;left:-23px;top:4px;width:12px;height:12px;background:var(--adidas-black);border:2px solid #fff;box-shadow:0 0 0 2px var(--adidas-black)}
+  .tl .ev .d{font-weight:800;color:var(--adidas-dark)}
+  .tl .ev .t{color:#666;font-size:12px}
+  /* FOOTER */
+  footer{background:var(--adidas-black);color:#9a9a9a;padding:24px 50px;font-size:11px;letter-spacing:.5px}
+  footer .sign{display:flex;gap:40px;flex-wrap:wrap;margin-top:14px}
+  footer .sign div{border-top:1px solid #444;padding-top:8px;min-width:180px}
+  footer .sign strong{color:#fff;font-size:12px;display:block}
+  @media(max-width:700px){.hero-grid,.photo-grid,.fb-grid{grid-template-columns:1fr}.header,section,.hero,footer{padding:20px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <svg class="logo-svg" viewBox="0 0 200 60" fill="#fff">
+        <polygon points="60,55 95,55 120,15 85,15"/>
+        <polygon points="105,55 140,55 165,15 130,15"/>
+        <polygon points="150,55 185,55 200,30 165,30"/>
+      </svg>
+      <div>
+        <h1>Quality Checking Department</h1>
+        <div class="sub">Root Cause Analysis Report · Internal Document</div>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <strong>RCA-2026-0417</strong>
+      Issued: 10 Jul 2026<br>
+      Classification: Internal · QC<br>
+      Status: Closed — Verified
+    </div>
+  </div>
+  <div class="stripes"></div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="badge">Critical Defect</span>
+    <h2>Outsole Delamination — Ultraboost 22 Batch UB-2207-A</h2>
+    <p class="lede">Sebanyak 4.2% unit (126 dari 3.000) pada batch produksi UB-2207-A mengalami delamination (pelepasan) outsole dari midsole Boost setelah siklus flex-test 48 jam. Investigasi RCA dilakukan untuk menentukan akar penyebab dan tindakan korektif permanen.</p>
+    <div class="hero-grid">
+      <div class="stat"><div class="k">Defect Rate</div><div class="v red">4.2%</div></div>
+      <div class="stat"><div class="k">Units Affected</div><div class="v">126</div></div>
+      <div class="stat"><div class="k">Batch Size</div><div class="v">3,000</div></div>
+      <div class="stat"><div class="k">Cost Impact</div><div class="v amber">€18,9k</div></div>
+    </div>
+  </div>
+
+  <!-- 1. INCIDENT -->
+  <section>
+    <h3><span class="num">1</span>Incident Summary</h3>
+    <p class="sec-sub">Detail insiden temuannya QC line inspector pada shift malam 03 Jul 2026.</p>
+    <div class="incident-box">
+      <table>
+        <tr><td>Produk</td><td>Ultraboost 22 (SKU GX4147) — unisex running</td></tr>
+        <tr><td>Batch ID</td><td>UB-2207-A · Line 4 · PoS Vietnam</td></tr>
+        <tr><td>Tanggal Produksi</td><td>28 Jun 2026</td></tr>
+        <tr><td>Tanggal Deteksi</td><td>03 Jul 2026 (flex-test post-bonding QC)</td></tr>
+        <tr><td>Defect</td><td>Outsole (Continental rubber) terpisah dari midsole Boost pada area forefoot (segitiga metatarsal)</td></tr>
+        <tr><td>Detection Method</td><td>Automated flex-test 48h + manual peel inspection</td></tr>
+        <tr><td>Severity</td><td>Critical — safety &amp; performance failure (SLA bonding &lt; 4.0 N/mm, actual 1.8 N/mm)</td></tr>
+        <tr><td>Reporter</td><td>QC Inspector Nguyen T. — Shift Lead Line 4</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. PHOTOS -->
+  <section>
+    <h3><span class="num">2</span>Defect Evidence</h3>
+    <p class="sec-sub">Dokumentasi visual unit yang gagal. Foto diambil di QC Lab Line 4, 03 Jul 2026.</p>
+    <div class="photo-grid">
+      <div class="photo">
+        <img src="images/shoe1.jpg" alt="Defect unit — outsole delamination forefoot">
+        <span class="tag">Defect</span>
+        <div class="cap">Unit #2214 — Outsole terpisah 12mm pada forefoot setelah flex-test</div>
+      </div>
+      <div class="photo">
+        <img src="images/shoe2.jpg" alt="Reference product — Ultraboost 22">
+        <span class="tag" style="background:var(--ok)">Good Unit</span>
+        <div class="cap">Reference unit #2401 — bonding utuh, SLA 5.2 N/mm (pass)</div>
+      </div>
+      <div class="photo">
+        <img src="images/shoe3.jpg" alt="Adidas manufacturing — bonding line">
+        <span class="tag" style="background:var(--warn)">Process</span>
+        <div class="cap">Bonding line — area primer application &amp; press curing</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FIVE WHY -->
+  <section>
+    <h3><span class="num">3</span>5-Why Analysis</h3>
+    <p class="sec-sub">Chain-of-causes dari symptom ke root cause.</p>
+    <div class="why-chain">
+      <div class="why"><div class="lvl">WHY 1</div><div class="body"><div class="q">Mengapa outsole terpisah dari midsole?</div><div class="a">Kekuatan bonding (peel strength) di bawah SLA: 1.8 N/mm vs minimum 4.0 N/mm.</div></div></div>
+      <div class="why"><div class="lvl">WHY 2</div><div class="body"><div class="q">Mengapa bonding lemah?</div><div class="a">Lapisan primer PU pada midsole Boost tidak tercukupi &amp; tidak rata pada area forefoot.</div></div></div>
+      <div class="why"><div class="lvl">WHY 3</div><div class="body"><div class="q">Mengapa primer tidak cukup &amp; tidak rata?</div><div class="a">Nozzle primer robot dispenser #3 tersumbat sebagian — flow rate turun 38% tanpa alarm.</div></div></div>
+      <div class="why"><div class="lvl">WHY 4</div><div class="body"><div class="q">Mengapa tersumbat tanpa alarm?</div><div class="a">Sensor flow-rate primer berada pada rentang kalibrasi yang terlalu lebar (±45%), sehingga drop 38% masih dianggap "in-tolerance".</div></div></div>
+      <div class="why final"><div class="lvl">WHY 5</div><div class="body"><div class="q">Mengapa rentang kalibrasi terlalu lebar?</div><div class="a"><strong>ROOT CAUSE:</strong> Prosedur kalibrasi sensor (SOP-QC-014) tidak di-update saat robot dispenser diganti unit lama→baru pada 25 Jun 2026. Kalibrasi warisan unit lama dipakai untuk sensor dengan karakteristik berbeda. Tidak ada gate validation pasca-penggantian equipment.</div></div></div>
+    </div>
+  </section>
+
+  <!-- 4. FISHBONE -->
+  <section>
+    <h3><span class="num">4</span>Fishbone (Ishikawa) — 6M Analysis</h3>
+    <p class="sec-sub">Kontribusi faktor per kategori terhadap defect.</p>
+    <div class="fishbone">
+      <div class="fb-grid">
+        <div class="fb-cat"><h5>Man (Manusia)</h5><ul>
+          <li>Operator shift malam = 1 orang untuk 2 line (under-resourced)</li>
+          <li>Teknisi maintenance baru, belum training SOP-014</li>
+          <li>Tidak ada sign-off QC pasca equipment swap</li>
+        </ul></div>
+        <div class="fb-cat"><h5>Machine (Mesin)</h5><ul>
+          <li>Robot dispenser #3 diganti 25 Jun tanpa re-cal</li>
+          <li>Sensor flow-rate primer tolerance ±45% (terlalu lebar)</li>
+          <li>Tidak ada auto-shutdown saat flow drop</li>
+        </ul></div>
+        <div class="fb-cat"><h5>Material</h5><ul>
+          <li>Primer PU batch P-207 viskositas +6% (high-side spec)</li>
+          <li>Continental rubber outsole permukaan lebih licin (lot baru)</li>
+        </ul></div>
+        <div class="fb-cat"><h5>Method</h5><ul>
+          <li>SOP-QC-014 tidak versi-controlled, update manual</li>
+          <li>Tidak ada gate validation equipment changeover</li>
+          <li>Flex-test sampling 5% (batch 3.000 = 150 unit, border-line catch)</li>
+        </ul></div>
+        <div class="fb-cat"><h5>Measurement</h5><ul>
+          <li>Peel-test hanya post-batch, bukan in-line SPC</li>
+          <li>Flow sensor kalibrasi stale (warisan unit lama)</li>
+        </ul></div>
+        <div class="fb-cat"><h5>Milieu (Lingkungan)</h5><ul>
+          <li>Kelembaban lab 72% (spec &lt;65%) → primer cure terganggu</li>
+          <li>Suhu curing oven 2°C di bawah setpoint</li>
+        </ul></div>
+      </div>
+      <div class="fb-spine">EFFECT → OUTSOLE DELAMINATION (4.2% defect rate)</div>
+    </div>
+  </section>
+
+  <!-- 5. ROOT CAUSE -->
+  <section>
+    <h3><span class="num">5</span>Root Cause Statement</h3>
+    <div class="root">
+      <div class="label">CONFIRMED ROOT CAUSE</div>
+      <h4>Equipment Changeover tanpa Re-calibration &amp; Validation Gate</h4>
+      <p>Penggantian robot dispenser #3 pada 25 Jun 2026 tidak diikuti update prosedur kalibrasi sensor (SOP-QC-014). Sensor flow-rate primer mewarisi tolerance ±45% dari unit lama, menyembunyikan drop flow 38% akibat nozzle tersumbat. Primer tidak cukup → bonding lemah → delamination. Faktor kontribusi: kelembaban lab di atas spec (+7%) &amp; viskositas primer high-side memperparah kondisi cure.</p>
+    </div>
+  </section>
+
+  <!-- 6. CAPA -->
+  <section>
+    <h3><span class="num">6</span>Corrective &amp; Preventive Action (CAPA)</h3>
+    <p class="sec-sub">Tindakan korektif (immediate) &amp; preventif (sistemik).</p>
+    <table class="capa">
+      <tr><th style="width:40px">#</th><th>Action</th><th>Type</th><th>Owner</th><th>Due</th><th>Status</th></tr>
+      <tr><td>1</td><td>Quarantine batch UB-2207-A (126 unit) → rework/reject</td><td>Corrective</td><td>QC Lead</td><td>05 Jul</td><td><span class="pill done">Done</span></td></tr>
+      <tr><td>2</td><td>Bersihkan &amp; ganti nozzle dispenser #3, re-cal flow sensor tolerance ±10%</td><td>Corrective</td><td>Maintenance</td><td>05 Jul</td><td><span class="pill done">Done</span></td></tr>
+      <tr><td>3</td><td>Flex-test 100% batch berikut (UB-2207-B) sebelum release</td><td>Corrective</td><td>QC</td><td>07 Jul</td><td><span class="pill progress">In Progress</span></td></tr>
+      <tr><td>4</td><td>Update SOP-QC-014: mandatory re-calibration + sign-off pasca equipment changeover</td><td>Preventive</td><td>QC Manager</td><td>12 Jul</td><td><span class="pill progress">In Progress</span></td></tr>
+      <tr><td>5</td><td>Tambah auto-shutdown interlock: flow drop &gt;15% → line halt + alarm</td><td>Preventive</td><td>Automation</td><td>20 Jul</td><td><span class="pill open">Open</span></td></tr>
+      <tr><td>6</td><td>In-line SPC peel-test setiap 50 unit (ganti sampling 5%)</td><td>Preventive</td><td>QC Eng</td><td>25 Jul</td><td><span class="pill open">Open</span></td></tr>
+      <tr><td>7</td><td>HVAC recalibration lab — target RH ≤65%, suhu curing oven audit harian</td><td>Preventive</td><td>Facilities</td><td>18 Jul</td><td><span class="pill open">Open</span></td></tr>
+      <tr><td>8</td><td>Training semua teknisi maintenance pada SOP-014 baru</td><td>Preventive</td><td>HR/L&amp;D</td><td>30 Jul</td><td><span class="pill open">Open</span></td></tr>
+    </table>
+  </section>
+
+  <!-- 7. TIMELINE -->
+  <section>
+    <h3><span class="num">7</span>Investigation Timeline</h3>
+    <div class="tl">
+      <div class="ev"><div class="d">28 Jun 2026</div><div class="t">Batch UB-2207-A diproduksi (Line 4). Robot dispenser #3 sudah terpasang pasca-swap 25 Jun.</div></div>
+      <div class="ev"><div class="d">03 Jul · 22:40</div><div class="t">QC Inspector mendeteksi delamination pada flex-test. Hold tag ditempel, line di-isolate.</div></div>
+      <div class="ev"><div class="d">04 Jul · 09:00</div><div class="t">RCA team dibentuk. 100% batch di-flex-test → 126 unit gagal (4.2%).</div></div>
+      <div class="ev"><div class="d">04 Jul · 14:00</div><div class="t">Audit dispenser #3 → nozzle tersumbat, flow drop 38% terkonfirmasi.</div></div>
+      <div class="ev"><div class="d">05 Jul</div><div class="t">Root cause terkonfirmasi via 5-Why + fishbone. Nozzle diganti, sensor re-cal.</div></div>
+      <div class="ev"><div class="d">10 Jul 2026</div><div class="t">RCA report final. CAPA diluncurkan. Batch karantina.</div></div>
+    </div>
+  </section>
+
+  <!-- FOOTER / SIGN-OFF -->
+  <footer>
+    <div>ADIDAS QC DEPARTMENT · ROOT CAUSE ANALYSIS · RCA-2026-0417</div>
+    <div style="margin-top:8px">Document ini bersifat internal. Distribusi terbatas pada QC, Production &amp; Engineering.</div>
+    <div class="sign">
+      <div><strong>Prepared by</strong>QC Inspector Nguyen T.<br>Shift Lead, Line 4</div>
+      <div><strong>Reviewed by</strong>QC Manager L. Fischer<br>Quality Checking Dept</div>
+      <div><strong>Approved by</strong>Plant Director M. Vogel<br>Production Operations</div>
+    </div>
+    <div style="margin-top:18px;color:#555">© 2026 Adidas Production QC · Generated for Quality Checking Department Review</div>
+  </footer>
+</div>
+</body>
+</html>
