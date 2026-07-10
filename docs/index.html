@@ -3,275 +3,260 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Interactive RCA — Adidas Ultraboost Component Analysis</title>
+<title>Adidas QC · Component Scanner 2049</title>
 <style>
   :root{
-    --black:#000; --white:#fff; --grey:#f5f5f5; --dark:#1a1a1a;
-    --accent:#e10600; --warn:#ffb800; --ok:#00b74f; --line:#d4d4d4; --text:#1a1a1a;
-    --info:#0066cc;
+    --bg:#05070d; --panel:rgba(15,20,35,.72); --line:rgba(120,160,255,.22);
+    --cyan:#00e5ff; --cyan-glow:rgba(0,229,255,.55); --magenta:#ff2e88;
+    --warn:#ffb800; --crit:#ff3355; --ok:#00ff9d; --text:#e8f0ff; --dim:#7a8db0;
   }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Helvetica Neue',Arial,sans-serif}
-  body{background:var(--grey);color:var(--text);line-height:1.55}
-  .container{max-width:1180px;margin:0 auto;background:#fff;box-shadow:0 2px 30px rgba(0,0,0,.08)}
-  .header{background:var(--black);color:#fff;padding:26px 50px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-  .brand{display:flex;align-items:center;gap:16px}
-  .logo-svg{height:32px}
-  .brand h1{font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
-  .brand .sub{font-size:11px;color:#9a9a9a;letter-spacing:1px}
-  .doc-meta{text-align:right;font-size:11px;color:#bdbdbd}
-  .doc-meta strong{color:#fff;font-size:13px;letter-spacing:1.5px}
-  .stripes{height:6px;background:linear-gradient(90deg,#000 0 33%,#666 33% 66%,#bbb 66% 100%)}
-  .hero{padding:34px 50px;border-bottom:1px solid var(--line)}
-  .badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
-  .hero h2{font-size:27px;font-weight:800;line-height:1.2;margin-bottom:8px}
-  .hero .lede{color:#555;font-size:14px;max-width:820px;margin-bottom:18px}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
-  .legend span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:#fafafa;border:1px solid var(--line)}
-  .dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-  .dot.crit{background:var(--accent)} .dot.maj{background:var(--warn)} .dot.min{background:var(--info)} .dot.ok{background:var(--ok)}
-  section{padding:30px 50px;border-bottom:1px solid var(--line)}
-  section h3{font-size:13px;text-transform:uppercase;letter-spacing:2.5px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px}
-  section h3 .num{background:var(--black);color:#fff;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
-  .sec-sub{color:#777;font-size:13px;margin-bottom:16px}
-  /* INTERACTIVE VIEWER */
-  .viewer{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
-  .stage{position:relative;background:#fafafa;border:1px solid var(--line);overflow:hidden}
-  .stage img{width:100%;display:block;opacity:.0;transition:opacity .3s}
-  .stage img.loaded{opacity:1}
-  /* hotspot */
-  .hotspot{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);cursor:pointer;z-index:5}
-  .hotspot .ring{position:absolute;inset:0;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;transition:transform .15s}
-  .hotspot.maj .ring{background:var(--warn)} .hotspot.min .ring{background:var(--info)} .hotspot.ok .ring{background:var(--ok)}
-  .hotspot:hover .ring{transform:scale(1.18)}
-  .hotspot.active .ring{transform:scale(1.25);box-shadow:0 0 0 4px rgba(225,6,0,.25)}
-  .hotspot .pulse{position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:pulse 2s infinite}
-  .hotspot.maj .pulse{border-color:var(--warn)} .hotspot.min .pulse{border-color:var(--info)}
-  @keyframes pulse{0%{opacity:.7;transform:scale(.8)}70%{opacity:0;transform:scale(1.8)}100%{opacity:0}}
-  .hotspot .tooltip{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;font-size:11px;padding:5px 9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;letter-spacing:.5px}
-  .hotspot:hover .tooltip{opacity:1}
-  .stage-cap{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.75);color:#fff;font-size:10px;padding:5px 10px;letter-spacing:1px}
-  .toggle-bar{position:absolute;top:12px;right:12px;display:flex;gap:6px}
-  .toggle-bar button{background:rgba(0,0,0,.75);color:#fff;border:0;font-size:10px;padding:6px 10px;cursor:pointer;letter-spacing:1px;font-weight:700}
-  .toggle-bar button.on{background:var(--accent)}
-  /* heatmap overlay (per-component severity tint) */
-  .heat{position:absolute;border-radius:50%;opacity:0;pointer-events:none;transition:opacity .3s;mix-blend-mode:multiply}
-  .stage.heat-on .heat{opacity:.32}
-  .stage.heat-on .hotspot .ring{opacity:.85}
-  /* SIDE PANEL */
-  .panel{background:#fafafa;border:1px solid var(--line);min-height:420px}
-  .panel-empty{padding:30px;text-align:center;color:#888;font-size:13px}
-  .panel-empty .big{font-size:34px;margin-bottom:8px;opacity:.3}
-  .comp-card{padding:0}
-  .comp-head{padding:16px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center}
-  .comp-head.crit{background:var(--accent)} .comp-head.maj{background:var(--warn);color:#1a1a1a} .comp-head.min{background:var(--info)} .comp-head.ok{background:var(--ok)}
-  .comp-head .cname{font-size:16px;font-weight:800;letter-spacing:.5px}
-  .comp-head .csev{font-size:10px;letter-spacing:1.5px;font-weight:700;background:rgba(255,255,255,.25);padding:3px 8px}
-  .comp-body{padding:16px 18px;font-size:13px}
-  .comp-body .row{padding:10px 0;border-bottom:1px dashed var(--line)}
-  .comp-body .row:last-child{border:0}
-  .comp-body .lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#888;font-weight:700;margin-bottom:3px}
-  .comp-body .val{font-size:13px;color:#222}
-  .comp-body .val .pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;margin-left:6px}
-  .pill.done{background:#e6f6ec;color:var(--ok)} .pill.progress{background:#fff3d6;color:#c98a00} .pill.open{background:#fde7e7;color:var(--accent)}
-  /* COMPONENT LIST */
-  .comp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
-  .comp-item{background:#fafafa;border:1px solid var(--line);border-left:4px solid var(--accent);padding:12px 14px;cursor:pointer;transition:all .15s}
-  .comp-item.maj{border-left-color:var(--warn)} .comp-item.min{border-left-color:var(--info)} .comp-item.ok{border-left-color:var(--ok)}
-  .comp-item:hover{background:#f0f0f0;transform:translateX(3px)}
-  .comp-item .ci-n{font-size:10px;color:#999;font-weight:700;letter-spacing:1px}
-  .comp-item .ci-t{font-size:14px;font-weight:700;margin:2px 0}
-  .comp-item .ci-i{font-size:12px;color:#555}
-  .comp-item .ci-sev{font-size:10px;margin-top:4px;font-weight:700;letter-spacing:.5px}
-  .comp-item .ci-sev.crit{color:var(--accent)} .comp-item .ci-sev.maj{color:#c98a00} .comp-item .ci-sev.min{color:var(--info)} .comp-item .ci-sev.ok{color:var(--ok)}
-  /* MODAL (mobile fallback) */
-  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:100;align-items:center;justify-content:center;padding:20px}
-  .modal-bg.show{display:flex}
-  .modal{background:#fff;max-width:460px;width:100%;max-height:85vh;overflow:auto}
-  @media(max-width:820px){.viewer{grid-template-columns:1fr}.header,section,.hero{padding:20px}}
-  footer{background:var(--black);color:#9a9a9a;padding:20px 50px;font-size:11px}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Rajdhani','Helvetica Neue',Arial,sans-serif}
+  body{background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
+  /* animated grid bg */
+  body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.04) 1px,transparent 1px);background-size:42px 42px;animation:gridmove 18s linear infinite;z-index:0;pointer-events:none}
+  @keyframes gridmove{to{background-position:42px 42px}}
+  body::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(0,229,255,.08),transparent 60%);z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:22px}
+  /* header */
+  .top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo-svg{height:30px;filter:drop-shadow(0 0 6px var(--cyan-glow))}
+  .brand .t{font-size:14px;font-weight:700;letter-spacing:4px;text-transform:uppercase}
+  .brand .s{font-size:10px;color:var(--dim);letter-spacing:2px}
+  .meta{text-align:right;font-size:10px;color:var(--dim);letter-spacing:1.5px}
+  .meta strong{color:var(--cyan);font-size:13px;text-shadow:0 0 8px var(--cyan-glow)}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--crit);margin-right:5px;animation:blink 1.2s infinite;box-shadow:0 0 8px var(--crit)}
+  @keyframes blink{50%{opacity:.3}}
+  /* hero */
+  .hero{padding:8px 4px 18px}
+  .hero h1{font-size:34px;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
+  .hero p{color:var(--dim);font-size:13px;max-width:760px;margin-top:6px;letter-spacing:.5px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:11px;letter-spacing:1px}
+  .legend span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;background:var(--panel);border:1px solid var(--line)}
+  .ld{width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor}
+  /* MAIN STAGE */
+  .stage-wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+  @media(max-width:900px){.stage-wrap{grid-template-columns:1fr}}
+  .stage{position:relative;background:linear-gradient(160deg,#0a0f1f,#050810);border:1px solid var(--line);aspect-ratio:960/695;overflow:hidden;box-shadow:0 0 40px rgba(0,229,255,.12),inset 0 0 60px rgba(0,0,0,.6)}
+  /* corner brackets */
+  .bracket{position:absolute;width:22px;height:22px;border:2px solid var(--cyan);opacity:.6;z-index:8}
+  .bracket.tl{top:8px;left:8px;border-right:0;border-bottom:0}
+  .bracket.tr{top:8px;right:8px;border-left:0;border-bottom:0}
+  .bracket.bl{bottom:8px;left:8px;border-right:0;border-top:0}
+  .bracket.br{bottom:8px;right:8px;border-left:0;border-top:0}
+  .scan-label{position:absolute;top:12px;left:38px;font-size:10px;color:var(--cyan);letter-spacing:2px;z-index:8;text-shadow:0 0 6px var(--cyan-glow)}
+  .scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 12px var(--cyan);top:0;z-index:7;opacity:.5;animation:scan 4s linear infinite;pointer-events:none}
+  @keyframes scan{0%{top:0}100%{top:100%}}
+  /* shoe image — zoomable */
+  .shoe-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .6s;transform-origin:center;will-change:transform;filter:saturate(.85) contrast(1.05)}
+  .stage.zoomed .shoe-img{transition:transform 1s cubic-bezier(.16,1,.3,1)}
+  /* hotspot regions */
+  .region{position:absolute;cursor:pointer;z-index:5;border-radius:10px;transition:all .35s}
+  .region .glow{position:absolute;inset:0;border-radius:10px;border:1.5px solid transparent;transition:all .35s}
+  .region .fill{position:absolute;inset:0;border-radius:10px;background:radial-gradient(ellipse at center,currentColor,transparent 70%);opacity:0;transition:opacity .35s;mix-blend-mode:screen}
+  .region:hover .fill,.region.hover .fill{opacity:.28}
+  .region:hover .glow,.region.hover .glow{border-color:currentColor;box-shadow:0 0 18px currentColor,inset 0 0 18px currentColor}
+  .region .label{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1.5px;color:currentColor;text-shadow:0 0 8px currentColor;white-space:nowrap;opacity:0;transition:opacity .3s;font-weight:700;text-transform:uppercase}
+  .region:hover .label,.region.hover .label{opacity:1}
+  .region.crit{color:var(--crit)} .region.maj{color:var(--warn)} .region.min{color:var(--cyan)} .region.ok{color:var(--ok)}
+  .region .ping{position:absolute;inset:0;border-radius:10px;border:1.5px solid currentColor;opacity:0;animation:ping 2.6s infinite}
+  @keyframes ping{0%{opacity:.6;transform:scale(.92)}70%,100%{opacity:0;transform:scale(1.12)}}
+  .stage.zoomed .region{opacity:0;pointer-events:none}
+  .stage.zoomed .scan-line{display:none}
+  /* detail overlay (in-stage when zoomed) */
+  .detail-overlay{position:absolute;inset:0;z-index:9;opacity:0;pointer-events:none;transition:opacity .5s;display:flex;flex-direction:column;justify-content:flex-end}
+  .stage.zoomed .detail-overlay{opacity:1;pointer-events:auto}
+  .detail-card{background:linear-gradient(180deg,transparent,rgba(5,7,13,.92) 35%);padding:20px 22px}
+  .detail-card .dtag{font-size:10px;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 6px var(--cyan-glow);font-weight:700}
+  .detail-card h2{font-size:24px;font-weight:700;letter-spacing:1px;margin:4px 0 8px;text-transform:uppercase}
+  .detail-card .sev-bar{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:3px 10px;margin-bottom:12px}
+  .sev-bar.crit{background:rgba(255,51,85,.18);color:var(--crit);border:1px solid var(--crit);text-shadow:0 0 6px var(--crit)}
+  .sev-bar.maj{background:rgba(255,184,0,.15);color:var(--warn);border:1px solid var(--warn)}
+  .sev-bar.min{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid var(--cyan)}
+  .sev-bar.ok{background:rgba(0,255,157,.12);color:var(--ok);border:1px solid var(--ok)}
+  .drow{font-size:13px;margin:7px 0;line-height:1.5}
+  .drow .k{display:inline-block;width:96px;color:var(--dim);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+  .drow .v{color:var(--text)}
+  .pill{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;margin-left:6px;letter-spacing:1px}
+  .pill.progress{background:rgba(255,184,0,.15);color:var(--warn);border:1px solid var(--warn)}
+  .pill.done{background:rgba(0,255,157,.12);color:var(--ok);border:1px solid var(--ok)}
+  .pill.open{background:rgba(255,51,85,.15);color:var(--crit);border:1px solid var(--crit)}
+  .back-btn{position:absolute;top:12px;right:38px;z-index:10;background:var(--panel);border:1px solid var(--cyan);color:var(--cyan);font-size:11px;letter-spacing:2px;padding:7px 14px;cursor:pointer;font-weight:700;opacity:0;pointer-events:none;transition:opacity .4s;text-shadow:0 0 6px var(--cyan-glow);text-transform:uppercase}
+  .stage.zoomed .back-btn{opacity:1;pointer-events:auto}
+  .back-btn:hover{background:rgba(0,229,255,.15)}
+  /* SIDE PANEL — component list */
+  .side{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);padding:16px}
+  .side h3{font-size:11px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:12px;text-shadow:0 0 6px var(--cyan-glow)}
+  .clist{display:flex;flex-direction:column;gap:8px}
+  .citem{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-left:3px solid;cursor:pointer;transition:all .2s}
+  .citem:hover{background:rgba(0,229,255,.08);transform:translateX(4px);border-color:var(--cyan)}
+  .citem.crit{border-left-color:var(--crit)} .citem.maj{border-left-color:var(--warn)} .citem.min{border-left-color:var(--cyan)} .citem.ok{border-left-color:var(--ok)}
+  .citem .ico{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1px solid currentColor;flex-shrink:0}
+  .citem.crit .ico{color:var(--crit)} .citem.maj .ico{color:var(--warn)} .citem.min .ico{color:var(--cyan)} .citem.ok .ico{color:var(--ok)}
+  .citem .ct{font-size:13px;font-weight:700;letter-spacing:.5px}
+  .citem .cs{font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+  .citem .cv{color:currentColor;font-size:9px;font-weight:700;letter-spacing:1px;margin-left:auto}
+  /* status bar */
+  .statbar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .stat{background:var(--panel);border:1px solid var(--line);padding:12px;text-align:center}
+  .stat .n{font-size:22px;font-weight:700;text-shadow:0 0 10px currentColor}
+  .stat .l{font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+  .stat.crit .n{color:var(--crit)} .stat.maj .n{color:var(--warn)} .stat.ok .n{color:var(--ok)} .stat.tot .n{color:var(--cyan)}
+  footer{margin-top:22px;text-align:center;color:var(--dim);font-size:10px;letter-spacing:2px;padding:14px}
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
+<div class="wrap">
+  <div class="top">
     <div class="brand">
-      <svg class="logo-svg" viewBox="0 0 200 60" fill="#fff"><polygon points="60,55 95,55 120,15 85,15"/><polygon points="105,55 140,55 165,15 130,15"/><polygon points="150,55 185,55 200,30 165,30"/></svg>
-      <div><h1>Quality Checking · Interactive RCA</h1><div class="sub">Component-Level Defect Analysis · Ultraboost 22</div></div>
+      <svg class="logo-svg" viewBox="0 0 200 60" fill="#00e5ff"><polygon points="60,55 95,55 120,15 85,15"/><polygon points="105,55 140,55 165,15 130,15"/><polygon points="150,55 185,55 200,30 165,30"/></svg>
+      <div><div class="t">QC Component Scanner</div><div class="s">Adidas Ultraboost 22 · Batch UB-2207-A · v2049</div></div>
     </div>
-    <div class="doc-meta"><strong>RCA-2026-0417</strong>10 Jul 2026 · Internal QC</div>
+    <div class="meta"><span class="live-dot"></span><strong>LIVE SCAN</strong><br>RCA-2026-0417 · 10 Jul 2026</div>
   </div>
-  <div class="stripes"></div>
 
   <div class="hero">
-    <span class="badge">Interactive Component Analysis</span>
-    <h2>Ultraboost 22 — Komponen yang Dapat Diklik</h2>
-    <p class="lede">Klik titik (hotspot) pada sepatu untuk melihat issue per komponen, root cause, dan solving action. Aktifkan <strong>Heatmap</strong> untuk visualisasi severity, atau <strong>Tour</strong> untuk panduan berurutan.</p>
+    <h1>Component-Level Diagnostic</h1>
+    <p>Hover untuk highlight komponen bercahaya. Klik komponen untuk zoom &amp; inspeksi. Setiap part menampilkan issue terdeteksi, root cause, dan solving action.</p>
     <div class="legend">
-      <span><i class="dot crit"></i>Critical</span>
-      <span><i class="dot maj"></i>Major</span>
-      <span><i class="dot min"></i>Minor</span>
-      <span><i class="dot ok"></i>Verified OK</span>
-      <span><b style="color:var(--accent)">9 komponen</b> · <b style="color:var(--warn)">5 issue terbuka</b></span>
+      <span style="color:var(--crit)"><i class="ld" style="background:var(--crit)"></i>Critical</span>
+      <span style="color:var(--warn)"><i class="ld" style="background:var(--warn)"></i>Major</span>
+      <span style="color:var(--cyan)"><i class="ld" style="background:var(--cyan)"></i>Minor</span>
+      <span style="color:var(--ok)"><i class="ld" style="background:var(--ok)"></i>Verified OK</span>
     </div>
   </div>
 
-  <section>
-    <h3><span class="num">1</span>Interactive Shoe Map</h3>
-    <p class="sec-sub">Klik titik nomor pada foto. Panel kanan menampilkan detail issue + solving.</p>
-    <div class="viewer">
-      <div class="stage" id="stage">
-        <div class="stage-cap">Ultraboost 22 — Sample Unit #2214 (side profile)</div>
-        <div class="toggle-bar">
-          <button id="btnHeat" onclick="toggleHeat()">HEATMAP</button>
-          <button id="btnTour" onclick="startTour()">TOUR</button>
-        </div>
-        <img id="shoeImg" src="images/shoe1.jpg" alt="Adidas Ultraboost side view" onload="this.classList.add('loaded');placeHotspots()">
-        <!-- hotspots injected by JS -->
-      </div>
-      <div class="panel" id="panel">
-        <div class="panel-empty"><div class="big">⊙</div>Klik salah satu titik pada sepatu<br>untuk melihat detail komponen</div>
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <span class="bracket tl"></span><span class="bracket tr"></span><span class="bracket bl"></span><span class="bracket br"></span>
+      <div class="scan-label">◉ UNIT #2214 · SIDE PROFILE</div>
+      <div class="scan-line"></div>
+      <button class="back-btn" onclick="zoomOut()">◀ BACK</button>
+      <img class="shoe-img" id="shoe" src="images/shoe1.jpg" alt="Ultraboost side">
+      <div class="detail-overlay" id="detail"></div>
+      <!-- regions injected -->
+    </div>
+    <div class="side">
+      <h3>◆ Component Index</h3>
+      <div class="clist" id="clist"></div>
+      <div class="statbar">
+        <div class="stat tot"><div class="n" id="sTot">0</div><div class="l">Total</div></div>
+        <div class="stat crit"><div class="n" id="sCrit">0</div><div class="l">Critical</div></div>
+        <div class="stat maj"><div class="n" id="sMaj">0</div><div class="l">Major</div></div>
+        <div class="stat ok"><div class="n" id="sOk">0</div><div class="l">OK</div></div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section>
-    <h3><span class="num">2</span>Component Index</h3>
-    <p class="sec-sub">Semua komponen terinspeksi. Klik untuk lompat ke hotspot.</p>
-    <div class="comp-list" id="compList"></div>
-  </section>
-
-  <footer>ADIDAS QC DEPARTMENT · INTERACTIVE RCA · RCA-2026-0417 — klik komponen untuk issue &amp; solving. Document internal.</footer>
+  <footer>ADIDAS QC DEPARTMENT · COMPONENT SCANNER 2049 · INTERNAL DOCUMENT — Klik komponen bercahaya untuk inspeksi</footer>
 </div>
 
 <script>
-// komponen: x,y % position pada foto side-view, severity, issue, solving
-const COMPONENTS=[
- {id:1,name:"Outsole (Continental Rubber)",x:46,y:92,sev:"crit",
-  issue:"Delamination dari midsole pada area forefoot. Peel strength 1.8 N/mm (SLA 4.0). 126/3000 unit.",
-  cause:"Nozzle primer dispenser #3 tersumbat → primer kurang → bonding lemah. Sensor flow tolerance ±45% sembunyikan drop.",
-  solve:"Bersihkan/ganti nozzle, re-cal sensor ±10%, add auto-shutdown interlock flow drop >15%. 100% flex-test batch.",
-  status:"progress",part:"Bottom-most rubber layer"},
- {id:2,name:"Midsole (Boost TPU)",x:50,y:76,sev:"maj",
-  issue:"Compression set +8% setelah flex-test — densitas tidak homogen pada heel-strike zone.",
-  cause:"Curing oven 2°C di bawah setpoint + kelembaban lab 72% (spec <65%) → cure TPU tidak optimal.",
-  solve:"HVAC recalib target RH≤65%, audit suhu curing harian, SPC density per 50 unit.",
-  status:"open",part:"TPU foam cushioning"},
- {id:3,name:"Upper (Primeknit)",x:34,y:48,sev:"min",
-  issue:"Weave tension variance +6% pada midfoot panel — visible waviness.",
-  cause:"Loom tensioner #2 drift kalibrasi (scheduled recal lewat 9 hari).",
-  solve:"Re-cal tensioner, jadwalkan recal bulanan (was quarterly), in-line vision check.",
-  status:"progress",part:"Knitted textile upper"},
- {id:4,name:"Lace Eyelets",x:36,y:30,sev:"min",
-  issue:"Fringing ring pada 3 eyelet (sample 2 dari 2214).",
-  cause:"Grommet batch G-44 coating tipis — supplier change tanpa IQC verify.",
-  solve:"Reject lot G-44, kembali supplier lama, add IQC coating-thickness check per lot.",
-  status:"done",part:"Metal lace holes"},
- {id:5,name:"Tongue",x:44,y:24,sev:"min",
-  issue:"Migrasi tongue 4mm ke lateral saat flex (centering drift).",
-  cause:"Stitch anchor hanya 2 titik, should be 3; spec lama (pre-update).",
-  solve:"Update spec 3-point anchor, re-tool stitching jig, audit semua model aktif.",
-  status:"open",part:"Tongue / lace cover"},
- {id:6,name:"Heel Counter (Molded)",x:80,y:42,sev:"maj",
-  issue:"Micro-gap heel counter ke upper (0.4mm) pada 11 unit — risk water ingress.",
-  cause:"Bonding agent B-7 open-time terlampaui (line bottleneck shift malam, 1 operator/2 line).",
-  solve:"Add auto-timer open-time alarm, reallocate operator shift malam, switch agent B-8 (longer pot life).",
-  status:"progress",part:"Rigid heel support"},
- {id:7,name:"Collar / Ankle Cuff",x:72,y:26,sev:"ok",
-  issue:"Tidak ada issue. Foam density 42 kg/m³ (spec 40±3). Padding merata.",
+// region bbox: x,y,w,h in % of stage (mapped to shoe within object-fit:contain)
+// shoe1.jpg = Yeezy 350 side view; shoe occupies ~center. Coordinates tuned.
+const COMP=[
+ {id:1,name:"Outsole",part:"Continental Rubber Sole",x:12,y:87,w:76,h:9,sev:"crit",
+  issue:"Delamination dari midsole, forefoot. Peel 1.8 N/mm (SLA 4.0). 126/3000 unit.",
+  cause:"Nozzle primer dispenser #3 tersumbat → primer kurang. Sensor flow ±45% sembunyikan drop 38%.",
+  solve:"Ganti nozzle, re-cal sensor ±10%, auto-shutdown flow drop>15%. 100% flex-test.",status:"progress"},
+ {id:2,name:"Midsole Boost",part:"TPU Foam Cushioning",x:14,y:69,w:72,h:19,sev:"maj",
+  issue:"Compression set +8% post flex-test, densitas tidak homogen heel-strike zone.",
+  cause:"Curing oven 2°C below setpoint + RH lab 72% (spec<65%) → cure TPU suboptimal.",
+  solve:"HVAC recalib RH≤65%, audit suhu curing harian, SPC density per 50 unit.",status:"open"},
+ {id:3,name:"Upper Primeknit",part:"Knitted Textile Upper",x:18,y:40,w:52,h:30,sev:"min",
+  issue:"Weave tension variance +6% midfoot panel — visible waviness.",
+  cause:"Loom tensioner #2 drift recal (overdue 9 hari).",
+  solve:"Re-cal tensioner, recal bulanan (was quarterly), in-line vision check.",status:"progress"},
+ {id:4,name:"Lace Eyelets",part:"Metal Lace Holes",x:26,y:27,w:22,h:12,sev:"min",
+  issue:"Fraying ring pada 3 eyelet (2/2214 sample).",
+  cause:"Grommet lot G-44 coating tipis — supplier change tanpa IQC verify.",
+  solve:"Reject lot G-44, kembali supplier lama, IQC coating-thickness per lot.",status:"done"},
+ {id:5,name:"Tongue",part:"Lace Cover / Tongue",x:40,y:20,w:14,h:14,sev:"min",
+  issue:"Migrasi tongue 4mm lateral saat flex (centering drift).",
+  cause:"Stitch anchor 2 titik (should be 3); spec lama pre-update.",
+  solve:"Update spec 3-point anchor, re-tool stitching jig, audit model aktif.",status:"open"},
+ {id:6,name:"Heel Counter",part:"Molded Heel Support",x:74,y:36,w:16,h:22,sev:"maj",
+  issue:"Micro-gap heel counter↔upper 0.4mm pada 11 unit — risk water ingress.",
+  cause:"Bonding agent B-7 open-time terlampaui (line bottleneck, 1 op/2 line).",
+  solve:"Auto-timer open-time alarm, reallocate operator, switch agent B-8.",status:"progress"},
+ {id:7,name:"Collar Cuff",part:"Ankle Padding",x:64,y:22,w:18,h:14,sev:"ok",
+  issue:"No issue. Foam 42 kg/m³ (spec 40±3). Padding merata.",
   cause:"—",
-  solve:"Pertahankan supplier foam F-12. Audit kuartal berikutnya.",
-  status:"done",part:"Ankle opening padding"},
- {id:8,name:"Toe Box",x:16,y:54,sev:"min",
-  issue:"Shape distortion 1.2mm pada toe-box (asymmetry lateral).",
-  cause:"Last (shoe form) L-07 worn, melebihi lifecycle 8000 cycle (actual 9200).",
-  solve:"Replace last L-07, add lifecycle counter per last, preventive replacement 7500 cycle.",
-  status:"open",part:"Front toe shape"},
- {id:9,name:"Achilles Tab",x:90,y:32,sev:"maj",
-  issue:"Tear risk pada Achilles pull-tab — stitch tear-out pada 7 unit pull-test.",
-  cause:"Tab material tipis 1.2mm (spec 1.8mm) — sub-supplier deviation tidak ter-flag.",
-  solve:"Reject lot, mandate material CoA per delivery, add pull-test 100% tab.",
-  status:"progress",part:"Pull tab back"}
+  solve:"Pertahankan supplier foam F-12. Audit kuartal berikutnya.",status:"done"},
+ {id:8,name:"Toe Box",part:"Front Toe Shape",x:9,y:46,w:14,h:18,sev:"min",
+  issue:"Shape distortion 1.2mm toe-box (lateral asymmetry).",
+  cause:"Last L-07 worn, lifecycle 9200 cycle (limit 8000).",
+  solve:"Replace last L-07, lifecycle counter per last, prevent 7500 cycle.",status:"open"},
+ {id:9,name:"Achilles Tab",part:"Pull Tab",x:86,y:27,w:9,h:14,sev:"maj",
+  issue:"Tear risk Achilles pull-tab — stitch tear-out 7 unit pull-test.",
+  cause:"Tab material 1.2mm (spec 1.8mm) — sub-supplier deviation unflagged.",
+  solve:"Reject lot, mandate CoA per delivery, pull-test 100% tab.",status:"progress"}
 ];
-const SEV_LABEL={crit:"CRITICAL",maj:"MAJOR",min:"MINOR",ok:"VERIFIED OK"};
-const SEV_COLOR={crit:"#e10600",maj:"#ffb800",min:"#0066cc",ok:"#00b74f"};
+const SEV={crit:"CRITICAL",maj:"MAJOR",min:"MINOR",ok:"VERIFIED OK"};
 
-function placeHotspots(){
-  const stage=document.getElementById('stage');
-  // remove old
-  stage.querySelectorAll('.hotspot,.heat').forEach(e=>e.remove());
-  COMPONENTS.forEach(c=>{
-    const h=document.createElement('div');
-    h.className='hotspot '+(c.sev==='ok'?'ok':c.sev);
-    h.style.left=c.x+'%'; h.style.top=c.y+'%';
-    h.innerHTML=`<div class="pulse"></div><div class="ring">${c.id}</div><div class="tooltip">${c.name}</div>`;
-    h.onclick=()=>selectComp(c.id);
-    stage.appendChild(h);
-    // heat circle
-    const ht=document.createElement('div');
-    ht.className='heat';
-    const r=c.sev==='crit'?90:c.sev==='maj'?70:c.sev==='min'?50:40;
-    ht.style.left=c.x+'%'; ht.style.top=c.y+'%';
-    ht.style.width=r+'px'; ht.style.height=r+'px';
-    ht.style.transform='translate(-50%,-50%)';
-    ht.style.background=SEV_COLOR[c.sev];
-    ht.style.borderRadius='50%';
-    stage.appendChild(ht);
+function buildRegions(){
+  const st=document.getElementById('stage');
+  COMP.forEach(c=>{
+    const r=document.createElement('div');
+    r.className='region '+c.sev;
+    r.style.left=c.x+'%';r.style.top=c.y+'%';r.style.width=c.w+'%';r.style.height=c.h+'%';
+    r.innerHTML=`<div class="ping"></div><div class="fill"></div><div class="glow"></div><div class="label">${c.name}</div>`;
+    r.onclick=()=>zoomIn(c.id);
+    r.onmouseenter=()=>highlight(c.id,true);
+    r.onmouseleave=()=>highlight(c.id,false);
+    st.appendChild(r);
   });
 }
-
-function selectComp(id){
-  const c=COMPONENTS.find(x=>x.id===id);
-  document.querySelectorAll('.hotspot').forEach(h=>h.classList.remove('active'));
-  const h=document.querySelector(`.hotspot[style*="left: ${c.x}%"]`);
-  if(h)h.classList.add('active');
-  const p=document.getElementById('panel');
-  p.innerHTML=`
-    <div class="comp-card">
-      <div class="comp-head ${c.sev}">
-        <div class="cname">#${c.id} ${c.name}</div>
-        <div class="csev">${SEV_LABEL[c.sev]}</div>
-      </div>
-      <div class="comp-body">
-        <div class="row"><div class="lbl">Komponen</div><div class="val">${c.part}</div></div>
-        <div class="row"><div class="lbl">Issue Ditemukan</div><div class="val">${c.issue}</div></div>
-        <div class="row"><div class="lbl">Root Cause</div><div class="val">${c.cause}</div></div>
-        <div class="row"><div class="lbl">Solving Action</div><div class="val">${c.solve}<span class="pill ${c.status}">${c.status.toUpperCase()}</span></div></div>
-      </div>
-    </div>`;
-  if(tourIdx>=0 && tourIdx<COMPONENTS.length) {/* tour mode */}
+function highlight(id,on){
+  const items=document.querySelectorAll('.citem');
+  items[id-1]&&items[id-1].classList.toggle('hover',on);
 }
-
-let heatOn=false;
-function toggleHeat(){
-  heatOn=!heatOn;
-  document.getElementById('stage').classList.toggle('heat-on',heatOn);
-  document.getElementById('btnHeat').classList.toggle('on',heatOn);
-}
-let tourIdx=-1,timer=null;
-function startTour(){
-  if(timer){clearInterval(timer);timer=null;tourIdx=-1;document.getElementById('btnTour').classList.remove('on');return;}
-  document.getElementById('btnTour').classList.add('on');
-  tourIdx=0;
-  selectComp(COMPONENTS[tourIdx].id);
-  timer=setInterval(()=>{
-    tourIdx++;
-    if(tourIdx>=COMPONENTS.length){clearInterval(timer);timer=null;document.getElementById('btnTour').classList.remove('on');tourIdx=-1;return;}
-    selectComp(COMPONENTS[tourIdx].id);
-  },3500);
-}
-
-// build component index list
 function buildList(){
-  const l=document.getElementById('compList');
-  l.innerHTML=COMPONENTS.map(c=>`
-    <div class="comp-item ${c.sev==='ok'?'ok':c.sev}" onclick="selectComp(${c.id});document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'center'})">
-      <div class="ci-n">KOMPONEN #${c.id}</div>
-      <div class="ci-t">${c.name}</div>
-      <div class="ci-i">${c.part}</div>
-      <div class="ci-sev ${c.sev}">${SEV_LABEL[c.sev]}</div>
+  const l=document.getElementById('clist');
+  l.innerHTML=COMP.map(c=>`
+    <div class="citem ${c.sev}" onclick="zoomIn(${c.id})">
+      <div class="ico">${c.id}</div>
+      <div><div class="ct">${c.name}</div><div class="cs">${c.part}</div></div>
+      <div class="cv">${SEV[c.sev]}</div>
     </div>`).join('');
+  // stats
+  document.getElementById('sTot').textContent=COMP.length;
+  document.getElementById('sCrit').textContent=COMP.filter(c=>c.sev==='crit').length;
+  document.getElementById('sMaj').textContent=COMP.filter(c=>c.sev==='crit'||c.sev==='maj').length;
+  document.getElementById('sOk').textContent=COMP.filter(c=>c.sev==='ok').length;
 }
-buildList();
+function zoomIn(id){
+  const c=COMP.find(x=>x.id===id);
+  const st=document.getElementById('stage');
+  // center of region in %
+  const cx=c.x+c.w/2, cy=c.y+c.h/2;
+  // zoom factor: fit region to stage (contain). shoe is object-fit contain in 960x695 stage.
+  // scale = inverse of region fraction
+  const scale=Math.min(100/c.w,100/c.h)*0.92;
+  // translate so region center maps to stage center (50,50)
+  const tx=(50-cx)*scale, ty=(50-cy)*scale;
+  const img=document.getElementById('shoe');
+  img.style.transform=`translate(${tx}%, ${ty}%) scale(${scale})`;
+  st.classList.add('zoomed');
+  // detail overlay
+  document.getElementById('detail').innerHTML=`
+    <div class="detail-card">
+      <div class="dtag">◆ COMPONENT #${c.id} · ${c.part}</div>
+      <h2>${c.name}</h2>
+      <div class="sev-bar ${c.sev}">${SEV[c.sev]}</div>
+      <div class="drow"><span class="k">Issue</span><span class="v">${c.issue}</span></div>
+      <div class="drow"><span class="k">Root Cause</span><span class="v">${c.cause}</span></div>
+      <div class="drow"><span class="k">Solving</span><span class="v">${c.solve}<span class="pill ${c.status}">${c.status.toUpperCase()}</span></span></div>
+    </div>`;
+}
+function zoomOut(){
+  const st=document.getElementById('stage');
+  document.getElementById('shoe').style.transform='';
+  st.classList.remove('zoomed');
+}
+// ESC to back
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zoomOut()});
+buildRegions();buildList();
 </script>
 </body>
 </html>
